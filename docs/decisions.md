@@ -2,6 +2,79 @@
 
 Newest first. Each entry: date, decision, and why if it isn't obvious.
 
+## 2026-12-01
+
+- **Gallery luxury redesign ("Exhibition / Index" + Screening Room viewer).**
+  - **Exhibition mode:** Featured asymmetric spotlight at the top (`GallerySpotlight`), staggered 12-column motion rhythm (`7/5` alternating rows), and a staggered 3-column print wall for posters (`Print archive`), driven by Lenis smooth scroll (`useSmoothScroll` shared via `app/composables/`).
+  - **Cinema focus:** Hovering a work triggers brand-orange viewfinder corner brackets, plays its silent loop, and shows format/duration telemetry (`2.39:1`, `16:9`, `4:3`, `3:4`, `00:38`).
+  - **Index mode:** Toggleable catalog table (`GalleryIndexList`) with a damped floating cursor preview on desktop.
+  - **Floating dock:** Scrolling past the top filter bar reveals a frosted glass bottom pill (`Filter.vue` `variant="dock"`) for field filtering and view switching anywhere on the page.
+  - **Screening room viewer:** Shared-element expansion from the clicked tile's bounding rect, ambient color room wash from the work's still frame, `1.85×` pointer-panned print zoom for posters, bottom filmstrip rail, `Space`/`M`/`←`/`→`/`Esc` shortcuts, and an `Inquire →` link to Contact.
+- **Category pictures, hover background videos, and new Film/Commercial works from `works-list/` + gray `?` placeholders for missing assets.**
+  - `works-list/` assets follow three roles per category: numbered works (`faya-<cat>-N`), floating hub picture (`faya-<cat>-picture`), and desktop hover background video (`faya-<cat>-bg-video`).
+  - **Hub floating pictures:** Film (`film-picture.webp`), Commercial (`commercial-picture.webp`), and Lab (`lab-picture.webp`) use their real pictures; Design shows a gray `?` placeholder (`CommonMissingAsset`) because `faya-design-picture` is missing (replaces the generated `poster-drift`).
+  - **Hub desktop hover background videos:** Lab plays `lab-bg-video.mp4` (transcoded from HEVC to H.264); Film, Design, and Commercial show a muted gray `?` backdrop because their `*-bg-video` files are missing.
+  - **Field pages:** Sintel samples (`public/samples/`) are removed. Film, Design, and Commercial steps show real works and category pictures; missing slots (Design Step 1, Lab Steps 2–5, Design "Next" thumbnail) show the gray `?` placeholder. `CinemaFrame` drops the solid black top/bottom widescreen bars so slides glide cleanly behind `SiteHeader`'s progressive Gaussian edge blurs.
+  - **Gallery:** Expanded from 10 to 19 works (7 Film, 8 Design posters, 4 Commercial), with baked-in letterbox bars cropped on the new web encodes. Lab remains at 0 works and stays visible in the filter (`LAB 0`), showing a gray `?` placeholder tile when selected.
+
+## 2026-11-18
+
+- **The header has a progressive blur on every page** (like Framer's): seven stacked backdrop
+  blurs (1 → 64px, each doubling, each masked to its own overlapping band), heaviest at the top
+  edge and easing to sharp about 4rem below the header, so content smears out instead of
+  fogging over. A light black gradient (45% → 0) sits under it. The layers take their blur and mask
+  through CSS custom properties (so the server-rendered HTML carries the `-webkit-` versions
+  Safari needs) and sit in front of the header's box, not behind it, because Safari skips
+  backdrop blur on `z-index: -1` layers. Replaces a single blur faded by
+  a mask, which read as a frosted veil. Over the hub's space it's barely visible; the field
+  pages keep their solid widescreen bar.
+- **Gallery layout: films row + poster wall** (replaces the shared 5:4 cells, which left wide
+  films and tall posters floating with uneven gaps). Wide works get their own row, two side by
+  side (one on phones); tall works form an even wall, four per row on desktop, three on tablets,
+  two on phones. Grouped by shape, not field, so future phone-shaped or square works slot in.
+  Numbers follow reading order (films 01–02, posters 03–10).
+- **Tunnel: posters only**, the 8 posters repeated over the 23 panels (no trailer stills), and
+  **graded in the panel shader to belong to the space** (medium strength): lit by the nebula's
+  warm amber light instead of white, a little desaturated and darker, shadows leaning to petrol
+  blue, highlights to amber, amber edge light, and far panels sinking into the umber haze until
+  they come close. Source: `PANEL_FRAGMENT` in `tunnel-object-shaders.util.ts`.
+- **Real works replace the samples** (from the team's `works-list/` folder: 8 film posters and
+  the trailers of *Freedom of Breath* and *White Silence*). They live in `public/works/`
+  (shared by the landing and the Gallery) and are used:
+  - **Tunnel:** *(now posters only, see above)* the 8 posters and 15 trailer stills.
+  - **Hub:** Film shows a *Freedom of Breath* still and plays a silent 8 s loop of the same shot
+    (starting on that frame). Design shows **a slow drift along the posters** (a seamless 40 s
+    loop rendered from them, opening on *Aysan*).
+  - **Field pages:** Film opens on that loop, then trailer stills; Design opens on the poster
+    drift, then four posters, each shown **whole** over a blurred copy of itself (poster at the
+    end side on desktop, in the upper part on phones), never cropped.
+  - **Gallery:** **only real works** (10): the 2 trailers under Film, the 8 posters under Design.
+    Fields with no works (Commercial, Lab) are hidden from the filter. A trailer plays its
+    silent loop on hover and, in the viewer, **the full trailer with sound** and minimal
+    controls (play/pause, a hairline timeline, time, mute) that fade while it plays.
+  - Commercial and Lab keep their Sintel samples until Faya has work there.
+- **Media preparation:** the posters were cut out of the team's mockups (clips, shadow and white
+  background removed, 702×936). Trailers re-encoded at their own size and frame rate with sound
+  (78 MB → 16 MB, 35 MB → 11 MB); loops are silent and about 1.5 MB. `works/` is kept out of
+  the PWA precache.
+- Years are only shown where the material states one (*White Silence*, 2017). The second *Aysan*
+  poster is titled "Aysan (alternate poster)".
+
+- **Gallery built** (`/gallery`, its own `apps/gallery` domain), as a plain **editorial grid**
+  (chosen over a light table and an index list): three columns on desktop, two on tablets, one
+  on phones. From two columns up, every cell has the same 5:4 shape and the work sits at its own
+  shape inside it (scope, poster, phone, square), bottom-aligned so the captions line up. Under
+  each: a mono number, the title in the display serif, and `FIELD · YEAR`. Hovering a work that
+  has a video plays it over the still.
+- **Filter:** one minimal row, `ALL 27 · FILM 8 · DESIGN 6 · COMMERCIAL 7 · LAB 6`, kept in the
+  URL (`/gallery?field=film`) so a filtered view can be shared and is rendered on the server.
+- **Viewer:** clicking a work opens it full screen on black (`?work=<id>`, so the link is
+  shareable): the work as large as fits, `07 / 27` and **Close** at the top, title and field at
+  the bottom with **← Prev / Next →**. Arrow keys and swipes move through the works of the current
+  filter; Esc, Close or the browser's back button close it.
+- *(Replaced the same day by the real works, see above.)* Sample content: the 23 Sintel stills
+  and the 4 field videos, with made-up titles and years.
+
 ## 2026-11-15
 
 - **Opening a field: the eye blinks (replaces the hub frame growing into the first slide).**
@@ -71,7 +144,11 @@ Newest first. Each entry: date, decision, and why if it isn't obvious.
   held still under reduced motion. Without WebGL the hub has no fog.
 - **Cinematic letterbox bars on the intro video:** black bars at the top and bottom (a 2.1:1 frame,
   at least 5% of the height each) close in a few frames into the video and open again before the
-  tunnel. They follow the scroll.
+  tunnel. They follow the scroll. **Landscape screens only** (changed 2026-11-17): on portrait
+  screens (phones) the portrait video plays full screen with no bars.
+- **Deep space behind the opening logo** (2026-11-17): the logo's flat dark-grey stage is now
+  black with the hub's nebula (the tunnel's gas) behind the stars, so the site opens in the same
+  space the tunnel flies through.
 - **The tunnel starts a little brighter:** gas and stars are 30% brighter as it opens, easing back to
   normal by about 45% of the way through.
 - **The whole tunnel is one 3D WebGL scene** (the team called the flat 2D works "trash"): works are lit

@@ -135,21 +135,22 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div
-        v-show="enabled"
-        class="custom-cursor"
-        :class="[`is-${mode}`, { 'is-visible': visible, 'is-pressed': pressed }]"
-        aria-hidden="true"
-    >
-        <div ref="frame" class="custom-cursor-anchor">
-            <div ref="frameShape" class="custom-cursor-frame" :class="{ 'is-stuck': mode === 'link' }">
-                <span class="custom-cursor-label">{{ label }}</span>
+    <Teleport v-if="enabled" to="body">
+        <div
+            class="custom-cursor"
+            :class="[`is-${mode}`, { 'is-visible': visible, 'is-pressed': pressed }]"
+            aria-hidden="true"
+        >
+            <div ref="frame" class="custom-cursor-anchor">
+                <div ref="frameShape" class="custom-cursor-frame" :class="{ 'is-stuck': mode === 'link' }">
+                    <span class="custom-cursor-label">{{ label }}</span>
+                </div>
+            </div>
+            <div ref="mark" class="custom-cursor-anchor">
+                <div class="custom-cursor-mark" />
             </div>
         </div>
-        <div ref="mark" class="custom-cursor-anchor">
-            <div class="custom-cursor-mark" />
-        </div>
-    </div>
+    </Teleport>
 </template>
 
 <style>
@@ -166,7 +167,7 @@ html.has-custom-cursor * {
     --line: 1.5px;
     position: fixed;
     inset: 0;
-    z-index: 70;
+    z-index: 9999;
     pointer-events: none;
     opacity: 0;
     transition: opacity 300ms ease;

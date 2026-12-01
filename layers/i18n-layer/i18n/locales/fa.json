@@ -241,6 +241,86 @@
             "instagram": "Instagram"
         }
     },
+    "gallery": {
+        "title": "Gallery",
+        "eyebrow": "Archive",
+        "archive_count": "{count} Works",
+        "heading": "Selected works",
+        "view": "View",
+        "missing_work": "Work asset missing",
+        "print_section": "Print archive",
+        "view_mode": {
+            "label": "Gallery view mode",
+            "exhibition": "Exhibition",
+            "index": "Index"
+        },
+        "spotlight": {
+            "eyebrow": "Featured",
+            "screen": "Screen work",
+            "inspect": "Inspect print"
+        },
+        "specs": {
+            "field": "Field",
+            "format": "Format",
+            "duration": "Duration",
+            "sound": "Sound"
+        },
+        "index": {
+            "number": "No.",
+            "title": "Title",
+            "detail": "Duration / Year"
+        },
+        "filter": {
+            "label": "Filter works by field",
+            "all": "All"
+        },
+        "fields": {
+            "film": "Film",
+            "design": "Design",
+            "commercial": "Commercial",
+            "lab": "Lab"
+        },
+        "viewer": {
+            "position": "{current} / {total}",
+            "close": "Close",
+            "inspect": "Inspect 2×",
+            "reset_zoom": "Reset zoom",
+            "inquire": "Inquire",
+            "strip": "Works filmstrip",
+            "previous": "Previous work",
+            "previous_short": "Prev",
+            "next": "Next work",
+            "next_short": "Next"
+        },
+        "player": {
+            "play": "Play",
+            "pause": "Pause",
+            "mute": "Mute",
+            "unmute": "Sound",
+            "seek": "Seek"
+        },
+        "works": {
+            "faya_film_1": "Film 01",
+            "faya_film_2": "Film 02",
+            "faya_film_3": "Film 03",
+            "faya_film_4": "Film 04",
+            "faya_film_5": "Film 05",
+            "freedom_of_breath": "Freedom of Breath",
+            "aysan": "Aysan",
+            "cold_stove": "Cold Stove",
+            "white_silence": "White Silence",
+            "faya_commercial_1": "Commercial 01",
+            "faya_commercial_2": "Commercial 02",
+            "faya_commercial_3": "Commercial 03",
+            "faya_commercial_4": "Commercial 04",
+            "newtons_fourth_law": "Newton's Fourth Law",
+            "white_silence_poster": "White Silence",
+            "c_section": "C-Section",
+            "no_37": "No. 37",
+            "the_exact_narrative": "The Exact Narrative",
+            "aysan_alternate": "Aysan (alternate poster)"
+        }
+    },
     "shell": {
         "header": {
             "label": "Main",

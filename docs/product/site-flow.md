@@ -9,7 +9,7 @@ The whole visitor journey. Status: ✅ built · 🟡 agreed, not built · ⏸ po
 | 1 | Logo animation plays while assets load; scroll hint appears. | ✅ |
 | 2 | Scroll zooms into the logo's eye; the intro video opens out of the pupil and scrubs with scroll. | ✅ |
 | 3 | Near the end of the video, works fly out of the eye. | ⏸ will be inside the new video |
-| 4 | Camera enters the eye → "time tunnel" through space, works flying past fast. **For now:** the video fades to black, then the tunnel starts. | ✅ (sample works) |
+| 4 | Camera enters the eye → "time tunnel" through space, works flying past fast. **For now:** the video fades to black, then the tunnel starts. | ✅ (Faya's posters, graded to the space) |
 | 5 | Tunnel ends at the **hub**: the 4 categories floating in space. | ✅ |
 
 **Intro seen** is recorded (cookie `faya_intro_seen`) only when the visitor reaches the hub. `/?intro` replays it. Leaving midway means the
@@ -19,8 +19,9 @@ intro plays again next time. After that, the site opens directly on the hub.
 
 - Navbar appears from here on: **Gallery · About · Contact · Pricing**. ✅ (pages not built)
 - Background: black + stars (+ film grain). ✅
-- **Hover** a category → a low-opacity video for that field fades in behind everything.
-  Mouse out → back to black and stars. ✅ (sample videos)
+- **Hover** a category → a low-opacity video for that field fades in behind everything (Lab: `lab-bg-video.mp4`; Film, Design, Commercial: gray `?` placeholder until `*-bg-video` arrives).
+  Mouse out → back to black and stars. ✅
+- **Floating frames** show each field's `*-picture` (Film, Commercial, Lab) or a gray `?` placeholder where missing (Design). ✅
 - **Click** → the rest of the hub fades, the frame grows into the field's first card and
   the page opens at `/film`, `/design`, `/commercial` or `/lab`. **Close** (or the browser's
   back button) shrinks the current card back into its hub frame. ✅
@@ -34,9 +35,9 @@ intro plays again next time. After that, the site opens directly on the hub.
   that pages slide by slide (one wheel flick, swipe or arrow key = one slide, carried by a
   spring); the slide in view becomes current and its text animates in. Paging up from the first
   slide returns to the hub, and so does the breadcrumb's **"← All fields"** next to the logo
-  (`← ALL FIELDS / FILM / PRE-PRODUCTION`). The page is framed like a viewfinder: widescreen
-  bars top and bottom, corner marks, Tehran's local time and the step number. ✅ (placeholder
-  copy and sample footage)
+  (`← ALL FIELDS / FILM / PRE-PRODUCTION`). The page is framed like a viewfinder: progressive
+  edge blurs top and bottom, corner marks, Tehran's local time and the step number. ✅ (placeholder
+  copy; Film, Design, and Commercial use real assets, missing slots use gray `?` placeholders)
 - Ends with black stripes closing like blinds, then a **"Let's work together" CTA button**
   that opens **Contact** with the field (`/contact?field=film`). ✅
 - Under it, **"Next · Design →"** blinks into the next field (Film → Design → Commercial → Lab →
@@ -51,7 +52,7 @@ and pricing is final.
 
 ## 5. Other pages
 
-- **Gallery** — portfolio of all works, filterable by category. 🟡 (not designed yet)
+- **Gallery** — curated portfolio of all works with **Exhibition** (featured spotlight + asymmetric editorial wall) and **Index** (catalog table with floating hover preview) views, filterable via top bar or scroll-activated floating glass dock (`/gallery?field=film`); clicking a work expands into a screening-room viewer with ambient room glow, filmstrip rail, poster zoom, and full sound playback (`?work=<id>`). ✅ (19 real works: 7 Film, 8 Design, 4 Commercial; Lab shows a gray `?` placeholder)
 - **Contact** — a simple page: heading, and email, phone and Instagram (placeholders until
   the team sends the real ones); names the field when opened from a field's CTA. ✅
 - **About**, **Pricing** — not designed yet. ❓

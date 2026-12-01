@@ -1,17 +1,16 @@
 // The steps shown on each field's page: for now its five services, in the order of
 // docs/product/services.md. Text lives in i18n under `landing.category.steps.<field>.<step>`.
 
-export type CategoryStepMedia = {
-    kind: "video" | "image";
-    src: string;
-    poster: string;
-    // Share of the frame's height each black bar takes when the picture is letterboxed inside
-    // the file (the Sintel samples are), so the card can crop the bars away.
-    letterbox?: number;
-};
-
-// TODO: drop once the real field videos (without baked-in bars) replace the samples.
-const SAMPLE_VIDEO_LETTERBOX = 0.13;
+export type CategoryStepMedia =
+    | { kind: "video"; src: string; poster: string }
+    | {
+          kind: "image";
+          src: string;
+          // "contain" shows the whole picture (a poster) over a blurred copy of itself instead of
+          // cropping it to fill the slide.
+          fit?: "cover" | "contain";
+      }
+    | { kind: "missing" };
 
 export type CategoryStep = { id: string; media: CategoryStepMedia };
 
@@ -24,22 +23,38 @@ const STEP_IDS: Record<HubCategoryId, string[]> = {
     lab: ["ai_research", "visual_experiments", "new_media", "creative_rnd", "original_concepts"],
 };
 
-const SAMPLE_WORK_COUNT = 23;
+const image = (src: string, fit?: "cover" | "contain"): CategoryStepMedia => ({ kind: "image", src, fit });
+const missing = (): CategoryStepMedia => ({ kind: "missing" });
 
-const sampleWork = (index: number) => `/samples/works/work-${String((index % SAMPLE_WORK_COUNT) + 1).padStart(2, "0")}.jpg`;
+const filmStill = (name: string) => image(`/works/films/${name}.webp`);
+const commercialStill = (name: string) => image(`/works/commercial/${name}.webp`);
+const poster = (name: string) => image(`/works/posters/${name}.webp`, "contain");
+
+// Steps 2–5 of each field, using real works where present and `?` placeholders where missing.
+const LATER_STEP_MEDIA: Record<HubCategoryId, CategoryStepMedia[]> = {
+    film: [filmStill("faya-film-1"), filmStill("faya-film-2"), filmStill("faya-film-3"), filmStill("faya-film-5")],
+    design: [poster("aysan"), poster("newtons-fourth-law"), poster("cold-stove"), poster("the-exact-narrative")],
+    commercial: [
+        commercialStill("faya-commercial-1"),
+        commercialStill("faya-commercial-2"),
+        commercialStill("faya-commercial-3"),
+        commercialStill("faya-commercial-4"),
+    ],
+    lab: [missing(), missing(), missing(), missing()],
+};
+
+const firstStepMedia = (category: HubCategory): CategoryStepMedia => {
+    if (category.video) return { kind: "video", src: category.video, poster: category.still ?? "/works/categories/lab-bg-video.webp" };
+    if (category.still) return image(category.still);
+    return missing();
+};
 
 export const isCategoryId = (value: unknown): value is HubCategoryId =>
     typeof value === "string" && (CATEGORY_IDS as string[]).includes(value);
 
-// The first step opens on the field's own video (the one its hub frame morphs into); the rest
-// use sample works until the team sends real ones.
-export const categorySteps = (category: HubCategory): CategoryStep[] => {
-    const offset = CATEGORY_IDS.indexOf(category.id) * 5;
-    return STEP_IDS[category.id].map((id, index) => ({
+// The first step opens on the field's own hub asset (or `?` placeholder if missing).
+export const categorySteps = (category: HubCategory): CategoryStep[] =>
+    STEP_IDS[category.id].map((id, index) => ({
         id,
-        media:
-            index === 0
-                ? { kind: "video", src: category.video, poster: category.still, letterbox: SAMPLE_VIDEO_LETTERBOX }
-                : { kind: "image", src: sampleWork(offset + index), poster: sampleWork(offset + index) },
+        media: index === 0 ? firstStepMedia(category) : LATER_STEP_MEDIA[category.id][index - 1]!,
     }));
-};

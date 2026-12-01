@@ -16,7 +16,7 @@ const step = defineModel<number>("step", { required: true });
 
 // states
 
-type SlideView = { root: () => HTMLElement | null; media: () => HTMLElement | null; poster: string };
+type SlideView = { root: () => HTMLElement | null; media: () => HTMLElement | null; poster: string | null };
 
 const slideViews = shallowRef<SlideView[]>([]);
 const slides = computed(() => slideViews.value.map((view) => view.root()).filter((element) => element !== null));

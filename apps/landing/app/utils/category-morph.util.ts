@@ -10,7 +10,7 @@ export type MorphLook = { filter: string; scale: number; radius: string };
 export type CategoryMorph = {
     id: HubCategoryId;
     rect: MorphRect;
-    src: string;
+    src: string | null;
     look: MorphLook;
     // "flying" until the frame reaches its hub frame; the hub then shows the real thing.
     stage: "flying" | "landed";

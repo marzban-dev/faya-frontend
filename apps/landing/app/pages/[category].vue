@@ -13,7 +13,7 @@ definePageMeta({
 
 // states
 
-type DeckView = { currentSlide: () => { media: HTMLElement; poster: string } | null };
+type DeckView = { currentSlide: () => { media: HTMLElement; poster: string | null } | null };
 
 const { t } = useI18n();
 const route = useRoute();

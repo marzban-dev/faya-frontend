@@ -18,7 +18,7 @@ const tunnel = ref<{ setProgress: (progress: number) => void } | null>(null);
 const logo = computed(() => logoComponent.value?.element() ?? null);
 const sectionHeight = INTRO_SECTION_HEIGHT;
 
-const { ready, progress, played } = useIntroStage({ section, stage, logo, logoShade, introCanvas, hint, letterbox, tunnel }, () =>
+const { ready, progress, played, logoVisible } = useIntroStage({ section, stage, logo, logoShade, introCanvas, hint, letterbox, tunnel }, () =>
     emit("arrive"),
 );
 </script>
@@ -31,7 +31,12 @@ const { ready, progress, played } = useIntroStage({ section, stage, logo, logoSh
         :aria-label="$t('landing.intro.label')"
     >
         <!-- Dark in both modes on purpose: the logo is drawn for a dark background. -->
-        <div ref="stage" class="intro-stage sticky top-0 h-lvh w-full overflow-hidden bg-neutral-950">
+        <div ref="stage" class="intro-stage sticky top-0 h-lvh w-full overflow-hidden bg-black">
+            <LandingIndexHubNebula
+                class="absolute inset-0 transition-opacity duration-1500 ease-out"
+                :class="played ? 'opacity-100' : 'opacity-0'"
+                :active="logoVisible"
+            />
             <LandingIndexIntroStarfield :visible="played" />
             <LandingIndexSkyEvents :active="played" />
             <div class="intro-logo-box">
@@ -69,10 +74,17 @@ const { ready, progress, played } = useIntroStage({ section, stage, logo, logoSh
     translate: -50% -50%;
 }
 
-/* Crops the intro video to a 2.1:1 frame; a minimum keeps the bars on portrait screens.
-   useIntroStage sets --intro-letterbox (0–1) from the scroll. */
+/* Crops the intro video to a 2.1:1 frame on landscape screens. useIntroStage sets
+   --intro-letterbox (0–1) from the scroll. Portrait screens (phones, which get the
+   portrait frames) show the video full screen, without bars. */
 .intro-letterbox {
     --intro-letterbox: 0;
+}
+
+@container (aspect-ratio < 1) {
+    .intro-letterbox {
+        display: none;
+    }
 }
 
 .intro-letterbox-bar {

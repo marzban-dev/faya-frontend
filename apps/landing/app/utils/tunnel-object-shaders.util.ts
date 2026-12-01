@@ -73,13 +73,25 @@ void main() {
         facing = -facing;
         color *= 0.4;
     }
+    // Graded to sit in the space: lit by the nebula's warm light instead of white, a little
+    // desaturated and darker, shadows leaning to its petrol blue, highlights to amber, and far
+    // panels sinking into the umber haze until they come close.
+    vec3 petrol = vec3(0.05, 0.14, 0.24);
+    vec3 amber = vec3(1.0, 0.66, 0.28);
+    vec3 umber = vec3(0.42, 0.17, 0.07);
+    float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    color = mix(vec3(luma), color, 0.72);
+    vec3 tint = mix(vec3(0.78, 0.84, 0.92), mix(vec3(1.0), amber, 0.45), smoothstep(0.05, 0.8, luma));
+    color = color * tint * 0.8 + petrol * 0.07 * (1.0 - luma);
     vec3 light = normalize(vec3(-0.35, -0.55, -1.0));
     float diffuse = 0.84 + 0.16 * max(dot(normal, light), 0.0);
     float glance = 0.5 + 0.5 * smoothstep(0.0, 0.65, facing);
     float sheen = pow(max(dot(reflect(-light, normal), toEye), 0.0), 20.0) * 0.12;
     vec2 edge = min(vUv, 1.0 - vUv);
     float rim = (1.0 - smoothstep(0.0, 0.006, min(edge.x, edge.y))) * 0.08;
-    color = color * diffuse * glance + sheen + rim;
+    color = color * diffuse * glance + (sheen + rim) * amber;
+    float haze = smoothstep(1.2, 5.0, length(vWorld));
+    color = mix(color, umber * 0.12, haze * 0.55);
     gl_FragColor = vec4(color * uAlpha, uAlpha);
 }
 `;

@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 
         <ShellSiteHeader class="hub-fade-in" />
 
-        <ul class="relative grid grid-cols-2 items-start gap-x-5 gap-y-12 px-5 pt-28 pb-24 md:block md:h-lvh md:p-0">
+        <ul class="relative grid grid-cols-2 items-start gap-x-5 gap-y-12 px-5 pt-28 pb-24 md:z-30 md:block md:h-lvh md:p-0">
             <li v-for="(category, index) in categories" :key="category.id" class="contents">
                 <LandingIndexHubCategory
                     :category="category"
@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
         <div v-if="fromTunnel" class="hub-from-dark pointer-events-none fixed inset-0 z-50 bg-black" aria-hidden="true" />
 
         <p
-            class="hub-fade-in pointer-events-none relative px-5 pb-8 font-label text-[0.68rem] tracking-[0.14em] text-neutral-500 uppercase md:fixed md:bottom-8 md:left-10 md:p-0"
+            class="hub-fade-in pointer-events-none relative z-30 px-5 pb-8 font-label text-[0.68rem] tracking-[0.14em] text-neutral-500 uppercase md:fixed md:bottom-8 md:left-10 md:p-0"
         >
             {{ $t("landing.hub.hint") }}
         </p>
@@ -124,7 +124,7 @@ onBeforeUnmount(() => {
     animation-delay: calc(var(--index) * 50ms);
 }
 
-.hub-returning .hub-fade-in {
+.hub-returning :deep(.hub-fade-in) {
     animation-delay: 0.1s;
     animation-duration: 0.5s;
 }
@@ -149,7 +149,7 @@ onBeforeUnmount(() => {
     }
 }
 
-.hub-fade-in {
+:deep(.hub-fade-in) {
     animation: hub-fade-in 1.2s ease-out 0.9s both;
 }
 
@@ -160,7 +160,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .hub-fade-in {
+    :deep(.hub-fade-in) {
         animation: none;
     }
 

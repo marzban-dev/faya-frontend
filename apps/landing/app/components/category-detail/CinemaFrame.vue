@@ -44,12 +44,11 @@ onBeforeUnmount(() => clearInterval(clockTimer));
 </script>
 
 <template>
-    <!-- Widescreen bars that cut the slides as they page, and a viewfinder's corner marks and
-         labels around the whole screen. -->
+    <!-- Viewfinder corner marks and labels around the whole screen; the top and bottom
+         progressive edge blurs live in SiteHeader so slides glide softly past both edges. -->
     <div class="pointer-events-none" aria-hidden="true">
-        <div class="fixed inset-x-0 top-0 z-30 h-(--card-top) bg-black" />
         <div
-            class="fixed inset-x-0 bottom-0 z-30 flex h-(--bar-bottom) items-center justify-between bg-black px-8 font-label text-[0.62rem] tracking-[0.16em] text-neutral-400 uppercase tabular-nums md:px-10"
+            class="fixed inset-x-0 bottom-0 z-30 flex h-(--bar-bottom) items-center justify-between px-8 font-label text-[0.62rem] tracking-[0.16em] text-neutral-300 uppercase tabular-nums drop-shadow-[0_1px_2px_rgb(0_0_0_/_0.65)] md:px-10"
         >
             <span>{{ $t("landing.category.frame.clock", { time }) }}</span>
             <span class="transition-opacity duration-500" :class="counting ? 'opacity-100' : 'opacity-0'">

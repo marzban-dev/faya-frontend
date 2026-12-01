@@ -33,6 +33,7 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
 
     const ready = ref(false);
     const progress = ref(0);
+    const logoVisible = ref(true);
     const smoothScroll = useSmoothScroll();
     const logoLoop = useLogoLoop(elements.logo);
     const { baseURL } = useRuntimeConfig().app;
@@ -107,6 +108,7 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
         const shade = elements.logoShade.value;
         if (!svg || !shade) return;
         const visible = zoom.progress < 1;
+        if (logoVisible.value !== visible) logoVisible.value = visible;
         svg.style.visibility = visible ? "visible" : "hidden";
         shade.style.opacity = `${visible ? zoom.darken : 0}`;
         if (!visible) return;
@@ -250,5 +252,5 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
         history.scrollRestoration = "auto";
     });
 
-    return { ready, progress, played: logoLoop.played };
+    return { ready, progress, played: logoLoop.played, logoVisible };
 };

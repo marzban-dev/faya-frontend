@@ -11,7 +11,7 @@ const { blinkTo } = useBlink();
 const { baseURL } = useRuntimeConfig().app;
 const position = HUB_CATEGORIES.findIndex((entry) => entry.id === props.category);
 const next = HUB_CATEGORIES[(position + 1) % HUB_CATEGORIES.length] ?? HUB_CATEGORIES[0]!;
-const nextStill = withBaseUrl(baseURL, next.still);
+const nextStill = next.still ? withBaseUrl(baseURL, next.still) : null;
 const nextHref = withBaseUrl(baseURL, `/${next.id}`);
 
 // methods
@@ -58,7 +58,17 @@ defineExpose({ root: () => root.value });
                 @click="openNext"
             >
                 <span class="block h-12 overflow-hidden rounded-sm bg-neutral-900" :style="{ aspectRatio: next.aspect }">
-                    <img :src="nextStill" alt="" class="size-full object-cover brightness-75 transition-[filter,scale] duration-700 ease-out group-hover:scale-105 group-hover:brightness-100" />
+                    <img
+                        v-if="nextStill"
+                        :src="nextStill"
+                        alt=""
+                        class="size-full object-cover brightness-75 transition-[filter,scale] duration-700 ease-out group-hover:scale-105 group-hover:brightness-100"
+                    />
+                    <CommonMissingAsset
+                        v-else
+                        size="xs"
+                        class="transition-[filter,scale] duration-700 ease-out group-hover:scale-105"
+                    />
                 </span>
                 <span class="font-label text-[0.68rem] tracking-[0.14em] text-neutral-400 uppercase transition-colors duration-300 group-hover:text-neutral-100">
                     {{ $t("landing.category.next") }}

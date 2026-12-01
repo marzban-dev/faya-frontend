@@ -11,6 +11,7 @@ Landing page: `apps/landing/app/pages/index.vue` renders `<LandingIndexIntro>`.
 | `components/index/IntroLogo.vue` + `utils/intro-logo-shapes.util.ts` | The logo animation, an SVG/CSS recreation traced from the original raster frames. |
 | `composables/index/use-logo-loop.ts` | Loops the logo while loading; holds it once frames are ready. |
 | `components/index/IntroStarfield.vue` | Canvas starfield (3 layers, twinkle, mouse parallax). |
+| `components/index/HubNebula.vue` (also behind the logo) | Deep-space gas behind the logo's stars (the hub's nebula, same gas and palette as the tunnel) on a black stage. Fades in with the starfield once the logo has played a cycle, so the loader stays light; `active` pauses it once the logo has zoomed away (`logoVisible` from `useIntroStage`), so it costs nothing during the film and tunnel. |
 | `components/index/IntroLoadingProgress.vue`, `IntroScrollHint.vue` | Loading % then scroll hint. |
 | `utils/intro-geometry.util.ts` | Layout + zoom + reveal maths. |
 | `utils/frame-sequence.util.ts`, `utils/intro-assets.util.ts` | Loads the WebP frame sequence (desktop/mobile variants). |

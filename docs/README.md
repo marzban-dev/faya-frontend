@@ -22,5 +22,7 @@ Source material from the team lives in the parent `Faya/` folder:
   for every service's request form.
 - `steps-of-work.mov` — reference for the scroll "steps of work" section.
 - `intro-desktop.mov`, `intro-mobile.mov` — the current intro video (to be replaced).
+- `works-list/` — Faya's first real works (8 poster mockups, 2 trailers). The web versions
+  are in `frontend/public/works/`.
 
 Coding rules are in [../CLAUDE.md](../CLAUDE.md); these docs don't repeat them.

@@ -10,7 +10,10 @@ const PRELOAD_AFTER_MS = 2500;
 
 const videos = ref<HTMLVideoElement[]>([]);
 const { baseURL } = useRuntimeConfig().app;
-const sources = HUB_CATEGORIES.map((category) => ({ id: category.id, src: withBaseUrl(baseURL, category.video) }));
+const sources = HUB_CATEGORIES.map((category) => ({
+    id: category.id,
+    src: category.video ? withBaseUrl(baseURL, category.video) : null,
+}));
 const pauseTimers = new Map<HTMLVideoElement, ReturnType<typeof setTimeout>>();
 let preloadTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -54,20 +57,28 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="pointer-events-none fixed inset-0" aria-hidden="true">
-        <video
-            v-for="source in sources"
-            :key="source.id"
-            ref="videos"
-            :data-id="source.id"
-            :src="source.src"
-            class="absolute inset-0 size-full object-cover transition-opacity ease-out"
-            :class="active === source.id ? 'opacity-30' : 'opacity-0'"
-            :style="{ transitionDuration: `${FADE_MS}ms` }"
-            muted
-            loop
-            playsinline
-            disablepictureinpicture
-            preload="none"
-        />
+        <template v-for="source in sources" :key="source.id">
+            <video
+                v-if="source.src"
+                ref="videos"
+                :data-id="source.id"
+                :src="source.src"
+                class="absolute inset-0 size-full object-cover transition-opacity ease-out"
+                :class="active === source.id ? 'opacity-30' : 'opacity-0'"
+                :style="{ transitionDuration: `${FADE_MS}ms` }"
+                muted
+                loop
+                playsinline
+                disablepictureinpicture
+                preload="none"
+            />
+            <CommonMissingAsset
+                v-else
+                variant="backdrop"
+                class="absolute inset-0 transition-opacity ease-out"
+                :class="active === source.id ? 'opacity-35' : 'opacity-0'"
+                :style="{ transitionDuration: `${FADE_MS}ms` }"
+            />
+        </template>
     </div>
 </template>

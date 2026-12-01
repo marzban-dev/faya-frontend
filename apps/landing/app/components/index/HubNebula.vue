@@ -4,6 +4,8 @@
 import { DEEP_SPACE_VERTEX, HUB_NEBULA } from "../../utils/deep-space-shaders.util";
 import { createGlProgram, type GlProgram } from "../../utils/webgl-program.util";
 
+const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true });
+
 // states
 
 const MAX_SCALE = 0.5;
@@ -69,6 +71,16 @@ const tick = (time: number) => {
     draw(lastTime);
 };
 
+const start = () => {
+    if (animationFrame || reducedMotion || !usable || !props.active) return;
+    animationFrame = requestAnimationFrame(tick);
+};
+
+const stop = () => {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+};
+
 const onPointerMove = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
     target = { x: (event.clientX / window.innerWidth) * 2 - 1, y: 1 - (event.clientY / window.innerHeight) * 2 };
@@ -78,6 +90,16 @@ const onContextLost = (event: Event) => {
     event.preventDefault();
     usable = false;
 };
+
+// watches
+
+watch(
+    () => props.active,
+    (active) => {
+        if (active) start();
+        else stop();
+    },
+);
 
 // lifecycle
 
@@ -105,11 +127,11 @@ onMounted(() => {
     if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
         window.addEventListener("pointermove", onPointerMove, { passive: true });
     }
-    animationFrame = requestAnimationFrame(tick);
+    start();
 });
 
 onBeforeUnmount(() => {
-    cancelAnimationFrame(animationFrame);
+    stop();
     resizeObserver?.disconnect();
     window.removeEventListener("pointermove", onPointerMove);
     canvas.value?.removeEventListener("webglcontextlost", onContextLost);

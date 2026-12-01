@@ -18,7 +18,7 @@ const emit = defineEmits<{ activate: []; deactivate: []; open: [] }>();
 // states
 
 const { baseURL } = useRuntimeConfig().app;
-const still = withBaseUrl(baseURL, props.category.still);
+const still = props.category.still ? withBaseUrl(baseURL, props.category.still) : null;
 const placement = {
     "--x": props.category.x,
     "--y": props.category.y,
@@ -62,9 +62,15 @@ const onFocus = (event: FocusEvent) => {
                 <span class="relative block">
                     <span class="hub-category-frame block overflow-hidden bg-neutral-900" :class="{ 'opacity-0': returning }">
                         <img
+                            v-if="still"
                             :src="still"
                             alt=""
                             class="size-full object-cover brightness-75 saturate-[0.8] transition-[filter,scale] duration-1000 ease-out group-hover:scale-[1.04] group-hover:brightness-100 group-hover:saturate-100 group-focus-visible:brightness-100 group-[.is-chosen]:scale-[1.04] group-[.is-chosen]:brightness-100 group-[.is-chosen]:saturate-100"
+                        />
+                        <CommonMissingAsset
+                            v-else
+                            size="md"
+                            class="brightness-90 transition-[filter,scale] duration-1000 ease-out group-hover:scale-[1.04] group-hover:brightness-100 group-focus-visible:brightness-100 group-[.is-chosen]:scale-[1.04] group-[.is-chosen]:brightness-100"
                         />
                     </span>
                     <span class="hub-category-corners" />

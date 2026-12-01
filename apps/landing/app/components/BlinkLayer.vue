@@ -25,12 +25,13 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
 // the DOM for a moment.
 const firstVideoReady = async (path: string) => {
     const deadline = performance.now() + VIDEO_WAIT_MS;
-    const selector = `main[data-field="${path.replace(/^\//, "")}"] .slide video`;
-    let video: HTMLVideoElement | null = null;
-    while (!video && performance.now() < deadline) {
-        video = document.querySelector<HTMLVideoElement>(selector);
-        if (!video) await nextFrame();
+    const selector = `main[data-field="${path.replace(/^\//, "")}"] .slide`;
+    let slide: Element | null = null;
+    while (!slide && performance.now() < deadline) {
+        slide = document.querySelector(selector);
+        if (!slide) await nextFrame();
     }
+    const video = slide?.querySelector<HTMLVideoElement>("video") ?? null;
     if (!video || video.readyState >= 2) return;
     const loaded = new Promise<void>((resolve) => video.addEventListener("loadeddata", () => resolve(), { once: true }));
     await Promise.race([loaded, wait(Math.max(0, deadline - performance.now()))]);

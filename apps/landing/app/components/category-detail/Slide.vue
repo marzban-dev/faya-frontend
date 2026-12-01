@@ -17,14 +17,16 @@ const root = ref<HTMLElement | null>(null);
 const media = ref<HTMLElement | null>(null);
 const video = ref<HTMLVideoElement | null>(null);
 const { baseURL } = useRuntimeConfig().app;
-const src = withBaseUrl(baseURL, props.step.media.src);
-const poster = withBaseUrl(baseURL, props.step.media.poster);
+const src = props.step.media.kind === "missing" ? null : withBaseUrl(baseURL, props.step.media.src);
+const poster =
+    props.step.media.kind === "video"
+        ? withBaseUrl(baseURL, props.step.media.poster)
+        : props.step.media.kind === "image"
+          ? withBaseUrl(baseURL, props.step.media.src)
+          : null;
 const number = String(props.index + 1).padStart(2, "0");
 const total = String(props.total).padStart(2, "0");
 const textKey = `landing.category.steps.${props.category}.${props.step.id}`;
-const letterbox = props.step.media.letterbox ?? 0;
-// Taller than the slide by the bars, so they fall outside it.
-const videoStyle = letterbox ? { top: `${(-letterbox / (1 - 2 * letterbox)) * 100}%`, height: `${100 / (1 - 2 * letterbox)}%` } : undefined;
 
 // computed
 
@@ -60,19 +62,23 @@ onMounted(() => sync(props.active));
         <div class="slide-body bg-neutral-900">
             <div ref="media" class="slide-media">
                 <video
-                    v-if="step.media.kind === 'video'"
+                    v-if="step.media.kind === 'video' && src && poster"
                     ref="video"
                     :src="src"
                     :poster="poster"
                     class="absolute inset-x-0 top-0 size-full object-cover"
-                    :style="videoStyle"
                     muted
                     loop
                     playsinline
                     disablepictureinpicture
                     preload="auto"
                 />
-                <img v-else :src="src" alt="" class="size-full object-cover" />
+                <CommonMissingAsset v-else-if="step.media.kind === 'missing'" size="lg" class="size-full" />
+                <template v-else-if="step.media.kind === 'image' && step.media.fit === 'contain' && src">
+                    <img :src="src" alt="" class="slide-poster-backdrop size-full object-cover" />
+                    <img :src="src" alt="" class="slide-poster" />
+                </template>
+                <img v-else-if="src" :src="src" alt="" class="size-full object-cover" />
             </div>
             <div class="slide-gradient" />
             <div class="slide-shade" />
@@ -155,5 +161,38 @@ onMounted(() => sync(props.active));
 
 .slide-layer {
     will-change: transform;
+}
+
+/* A poster is shown whole: its blurred copy fills the slide, and the poster stands in it. The
+   media box is 128% of the slide's height. Phones: the poster takes the upper part (about 12%
+   to 63% of the slide) and the text sits under it. From tablets up it stands at the end side,
+   about 72% of the slide tall, and the text keeps the start side. */
+.slide-poster-backdrop {
+    filter: blur(48px) brightness(0.45) saturate(1.2);
+    scale: 1.2;
+}
+
+.slide-poster {
+    position: absolute;
+    top: 20%;
+    inset-inline: 0;
+    height: 40%;
+    width: 100%;
+    object-fit: contain;
+    object-position: center top;
+    filter: drop-shadow(0 1.5rem 3rem rgb(0 0 0 / 0.55));
+}
+
+@media (min-width: 768px) {
+    .slide-poster {
+        top: 22%;
+        height: 56%;
+        width: 90%;
+        object-position: right center;
+    }
+
+    [dir="rtl"] .slide-poster {
+        object-position: left center;
+    }
 }
 </style>

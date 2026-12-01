@@ -7,7 +7,7 @@ const FIND_FRAMES = 40;
 
 const morph = useCategoryMorph();
 const box = ref<HTMLElement | null>(null);
-const image = ref<HTMLImageElement | null>(null);
+const image = ref<HTMLElement | null>(null);
 
 // computed
 
@@ -32,7 +32,7 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
 const hubTarget = async (id: HubCategoryId) => {
     for (let attempt = 0; attempt < FIND_FRAMES; attempt++) {
         const frame = document.querySelector(`.hub-category[data-id="${id}"] .hub-category-frame`);
-        const picture = frame?.querySelector("img");
+        const picture = frame?.querySelector("img, [data-missing-asset]");
         if (frame && picture) return { rect: rectOf(frame), look: { ...lookOf(frame, picture), scale: 1 } };
         await nextFrame();
     }
@@ -87,6 +87,9 @@ watch(
         :style="startStyle"
         aria-hidden="true"
     >
-        <img ref="image" :src="morph.src" alt="" class="size-full object-cover" :style="startImageStyle" />
+        <img v-if="morph.src" ref="image" :src="morph.src" alt="" class="size-full object-cover" :style="startImageStyle" />
+        <div v-else ref="image" class="size-full" :style="startImageStyle">
+            <CommonMissingAsset size="lg" />
+        </div>
     </div>
 </template>
