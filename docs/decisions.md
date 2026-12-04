@@ -2,6 +2,23 @@
 
 Newest first. Each entry: date, decision, and why if it isn't obvious.
 
+## 2026-12-04
+
+- **Field pages: poster backdrops are pre-blurred images, not live CSS filters.** On iPad the
+  Design page went black and its slides stayed blank for about a second while paging, because the
+  browser recomputed a 48px blur and a drop shadow for every poster slide. Drawing a slide now takes
+  about a fifth of the time, with the same look. Each poster used in a slide needs its copy in
+  `public/works/posters/backdrops/` under the same file name: 640px wide, blurred (sigma 27px),
+  brightness 0.45, saturation 1.2.
+- **The intro no longer reacts to browser toolbars.** iPads resize the page as the toolbars collapse
+  mid-scroll; each resize painted one black frame and shifted the film. The film and tunnel now redraw
+  in the same frame as a resize, and on touch screens the scroll length is fixed and the stage only
+  grows (until the width changes).
+- **The stars behind the logo are removed from memory under the film and tunnel**, where they can't be
+  seen (about 230 MB less in the tunnel, measured in WebKit on a Mac).
+  Tried and dropped: decoding only the film frames near the scroll position; WebKit already discards
+  decoded frames, so it saved nothing.
+
 ## 2026-12-01
 
 - **Gallery luxury redesign ("Exhibition / Index" + Screening Room viewer).**

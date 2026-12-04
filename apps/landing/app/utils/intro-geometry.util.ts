@@ -38,6 +38,9 @@ const REVEAL_FROM = 0.62;
 // The intro starts slightly enlarged and settles to its normal size as it opens.
 const REVEAL_SETTLE = 0.15;
 
+// The most a browser's toolbars change the screen's height by as they collapse while scrolling.
+export const BROWSER_TOOLBAR_MAX = 160;
+
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 const smoothstep = (from: number, to: number, value: number) => {

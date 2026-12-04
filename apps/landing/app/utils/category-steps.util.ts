@@ -6,9 +6,9 @@ export type CategoryStepMedia =
     | {
           kind: "image";
           src: string;
-          // "contain" shows the whole picture (a poster) over a blurred copy of itself instead of
-          // cropping it to fill the slide.
-          fit?: "cover" | "contain";
+          // Set for posters: the picture is shown whole over this pre-blurred copy of itself
+          // instead of being cropped to fill the slide.
+          backdrop?: string;
       }
     | { kind: "missing" };
 
@@ -23,12 +23,12 @@ const STEP_IDS: Record<HubCategoryId, string[]> = {
     lab: ["ai_research", "visual_experiments", "new_media", "creative_rnd", "original_concepts"],
 };
 
-const image = (src: string, fit?: "cover" | "contain"): CategoryStepMedia => ({ kind: "image", src, fit });
+const image = (src: string, backdrop?: string): CategoryStepMedia => ({ kind: "image", src, backdrop });
 const missing = (): CategoryStepMedia => ({ kind: "missing" });
 
 const filmStill = (name: string) => image(`/works/films/${name}.webp`);
 const commercialStill = (name: string) => image(`/works/commercial/${name}.webp`);
-const poster = (name: string) => image(`/works/posters/${name}.webp`, "contain");
+const poster = (name: string) => image(`/works/posters/${name}.webp`, `/works/posters/backdrops/${name}.webp`);
 
 // Steps 2–5 of each field, using real works where present and `?` placeholders where missing.
 const LATER_STEP_MEDIA: Record<HubCategoryId, CategoryStepMedia[]> = {

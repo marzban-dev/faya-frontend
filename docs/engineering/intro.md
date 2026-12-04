@@ -6,7 +6,7 @@ Landing page: `apps/landing/app/pages/index.vue` renders `<LandingIndexIntro>`.
 
 | File | Role |
 | ---- | ---- |
-| `components/index/Intro.vue` | The section (`760lvh` tall) with a sticky full-screen stage. |
+| `components/index/Intro.vue` | The section (height from `utils/intro-timeline.util.ts`) with a sticky full-screen stage. On touch screens `holdScreen` in `use-intro-stage.ts` fixes its size, so collapsing toolbars don't shift the timeline. |
 | `composables/index/use-intro-stage.ts` | Drives everything from the scroll position each frame (so scrolling up plays it backwards). |
 | `components/index/IntroLogo.vue` + `utils/intro-logo-shapes.util.ts` | The logo animation, an SVG/CSS recreation traced from the original raster frames. |
 | `composables/index/use-logo-loop.ts` | Loops the logo while loading; holds it once frames are ready. |

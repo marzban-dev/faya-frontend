@@ -16,7 +16,7 @@ const hint = ref<HTMLElement | null>(null);
 const letterbox = ref<HTMLElement | null>(null);
 const tunnel = ref<{ setProgress: (progress: number) => void } | null>(null);
 const logo = computed(() => logoComponent.value?.element() ?? null);
-const sectionHeight = INTRO_SECTION_HEIGHT;
+const sectionHeight = `var(--intro-section-height, ${INTRO_SECTION_HEIGHT})`;
 
 const { ready, progress, played, logoVisible } = useIntroStage({ section, stage, logo, logoShade, introCanvas, hint, letterbox, tunnel }, () =>
     emit("arrive"),
@@ -37,8 +37,9 @@ const { ready, progress, played, logoVisible } = useIntroStage({ section, stage,
                 :class="played ? 'opacity-100' : 'opacity-0'"
                 :active="logoVisible"
             />
-            <LandingIndexIntroStarfield :visible="played" />
-            <LandingIndexSkyEvents :active="played" />
+            <!-- Not rendered under the film and tunnel: each is a full-screen canvas in memory. -->
+            <LandingIndexIntroStarfield v-show="logoVisible" :visible="played" />
+            <LandingIndexSkyEvents v-show="logoVisible" :active="played && logoVisible" />
             <div class="intro-logo-box">
                 <LandingIndexIntroLogo ref="logoComponent" class="size-full" />
             </div>
@@ -61,7 +62,8 @@ const { ready, progress, played, logoVisible } = useIntroStage({ section, stage,
 <style scoped>
 .intro-stage {
     container-type: size;
-    --intro-logo-width: min(80cqw, 600px, calc(34lvh * 1280 / 660));
+    min-height: var(--intro-min-height, 0);
+    --intro-logo-width: min(80cqw, 600px, calc(34cqh * 1280 / 660));
 }
 
 /* Must match layoutIntro() in utils/intro-geometry.util.ts, which the zoom starts from. */

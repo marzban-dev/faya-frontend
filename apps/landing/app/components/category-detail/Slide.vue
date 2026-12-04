@@ -24,6 +24,8 @@ const poster =
         : props.step.media.kind === "image"
           ? withBaseUrl(baseURL, props.step.media.src)
           : null;
+const backdrop =
+    props.step.media.kind === "image" && props.step.media.backdrop ? withBaseUrl(baseURL, props.step.media.backdrop) : null;
 const number = String(props.index + 1).padStart(2, "0");
 const total = String(props.total).padStart(2, "0");
 const textKey = `landing.category.steps.${props.category}.${props.step.id}`;
@@ -74,8 +76,8 @@ onMounted(() => sync(props.active));
                     preload="auto"
                 />
                 <CommonMissingAsset v-else-if="step.media.kind === 'missing'" size="lg" class="size-full" />
-                <template v-else-if="step.media.kind === 'image' && step.media.fit === 'contain' && src">
-                    <img :src="src" alt="" class="slide-poster-backdrop size-full object-cover" />
+                <template v-else-if="backdrop && src">
+                    <img :src="backdrop" alt="" class="slide-poster-backdrop size-full object-cover" />
                     <img :src="src" alt="" class="slide-poster" />
                 </template>
                 <img v-else-if="src" :src="src" alt="" class="size-full object-cover" />
@@ -163,12 +165,12 @@ onMounted(() => sync(props.active));
     will-change: transform;
 }
 
-/* A poster is shown whole: its blurred copy fills the slide, and the poster stands in it. The
+/* A poster is shown whole: its blurred copy fills the slide, and the poster stands in it. The blur
+   is baked into the copy, because a live CSS filter this large leaves slides blank on iPads. The
    media box is 128% of the slide's height. Phones: the poster takes the upper part (about 12%
    to 63% of the slide) and the text sits under it. From tablets up it stands at the end side,
    about 72% of the slide tall, and the text keeps the start side. */
 .slide-poster-backdrop {
-    filter: blur(48px) brightness(0.45) saturate(1.2);
     scale: 1.2;
 }
 
@@ -176,23 +178,19 @@ onMounted(() => sync(props.active));
     position: absolute;
     top: 20%;
     inset-inline: 0;
+    margin-inline: auto;
     height: 40%;
-    width: 100%;
+    width: auto;
+    aspect-ratio: 3 / 4;
     object-fit: contain;
-    object-position: center top;
-    filter: drop-shadow(0 1.5rem 3rem rgb(0 0 0 / 0.55));
+    box-shadow: 0 1.5rem 6rem rgb(0 0 0 / 0.55);
 }
 
 @media (min-width: 768px) {
     .slide-poster {
         top: 22%;
+        inset-inline: auto 10%;
         height: 56%;
-        width: 90%;
-        object-position: right center;
-    }
-
-    [dir="rtl"] .slide-poster {
-        object-position: left center;
     }
 }
 </style>

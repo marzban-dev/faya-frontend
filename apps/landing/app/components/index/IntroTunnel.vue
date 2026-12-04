@@ -60,6 +60,8 @@ const measure = () => {
     height = element.clientHeight;
     deepSpace.resize(width, height);
     objects.resize(width, height);
+    // Resizing clears the canvas; drawing now keeps a black frame from being painted.
+    if (running) draw(lastTime);
 };
 
 const loadWorks = () => {
@@ -94,12 +96,10 @@ const panelsAt = (view: TunnelView, camera: number, reveal: number): PanelDraw[]
         .sort((a, b) => b.depth - a.depth)
         .map(({ work, slot, depth }) => ({ slot, panel: workPanel(view, work, depth, work.aspect), alpha: depthAlpha(depth) * reveal }));
 
-const render = (time: number) => {
-    animationFrame = requestAnimationFrame(render);
+const draw = (seconds: number) => {
     const element = layer.value;
     if (!element) return;
 
-    const seconds = time / 1000;
     const delta = lastTime ? Math.min(seconds - lastTime, 0.1) : 0;
     lastTime = seconds;
 
@@ -133,6 +133,11 @@ const render = (time: number) => {
     const starStrength = phase.reveal * glow * 0.6 * starsFade(phase.hole, phase.fall);
     const starCount = writeStarStreaks(objects.starData, stars, view, phase.camera + drift, streak, starStrength, funnel);
     objects.render(starCount, panelsAt(view, phase.camera, phase.reveal));
+};
+
+const render = (time: number) => {
+    animationFrame = requestAnimationFrame(render);
+    draw(time / 1000);
 };
 
 const start = () => {

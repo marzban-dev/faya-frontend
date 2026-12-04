@@ -44,6 +44,8 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
     let pixelRatio = 1;
     let sectionTop = 0;
     let distance = 1;
+    let heldWidth = 0;
+    let heldDistance = 0;
     let arrived = false;
     let scrollY = 0;
     let dirty = true;
@@ -75,11 +77,35 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
         return created;
     };
 
+    // iPads resize the page as the toolbars collapse mid-scroll, which would shift the whole
+    // timeline. On touch screens the scroll length is fixed and the stage only ever grows, until
+    // the width changes. The spare length covers the taller stage; arrival comes before its end.
+    const holdScreen = (section: HTMLElement, stage: HTMLElement) => {
+        if (!matchMedia("(pointer: coarse)").matches) return;
+        if (stage.clientWidth !== heldWidth) {
+            section.style.removeProperty("--intro-section-height");
+            stage.style.removeProperty("--intro-min-height");
+            heldWidth = stage.clientWidth;
+            heldDistance = Math.max(1, section.offsetHeight - stage.clientHeight);
+            section.style.setProperty("--intro-section-height", `${section.offsetHeight + BROWSER_TOOLBAR_MAX}px`);
+        }
+        stage.style.setProperty("--intro-min-height", `${stage.clientHeight}px`);
+    };
+
+    // A height change too big for a toolbar is a real resize (a smaller window on an iPad).
+    const onWindowResize = () => {
+        const stage = elements.stage.value;
+        if (!heldWidth || !stage || stage.clientHeight - window.innerHeight <= BROWSER_TOOLBAR_MAX) return;
+        heldWidth = 0;
+        measure();
+    };
+
     const measure = () => {
         const stage = elements.stage.value;
         const section = elements.section.value;
         if (!stage || !section) return;
 
+        holdScreen(section, stage);
         const width = stage.clientWidth;
         const height = stage.clientHeight;
         const next = width < height ? "mobile" : "desktop";
@@ -88,17 +114,21 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
 
         pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
         const canvas = elements.introCanvas.value;
-        if (canvas) {
-            canvas.width = Math.round(width * pixelRatio);
-            canvas.height = Math.round(height * pixelRatio);
+        const canvasWidth = Math.round(width * pixelRatio);
+        const canvasHeight = Math.round(height * pixelRatio);
+        if (canvas && (canvas.width !== canvasWidth || canvas.height !== canvasHeight)) {
+            canvas.width = canvasWidth;
+            canvas.height = canvasHeight;
         }
 
         sectionTop = section.getBoundingClientRect().top + window.scrollY;
-        distance = Math.max(1, section.offsetHeight - height);
+        distance = heldDistance || Math.max(1, section.offsetHeight - height);
 
         const hint = elements.hint.value;
         if (hint) hint.style.top = `${layout.logo.y + layout.logo.height * INTRO_LOGO.contentBottom}px`;
-        dirty = true;
+        // Resizing clears the canvas, and the next animation frame would come after this one is
+        // painted: without drawing now, the screen flashes black.
+        draw();
     };
 
     // The SVG keeps its CSS box (the logo's resting place) and zooms by narrowing its
@@ -188,13 +218,10 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
         if (percent > progress.value) progress.value = percent;
     };
 
-    const render = (time: number) => {
-        animationFrame = requestAnimationFrame(render);
-        if (!ready.value) updateProgress(time);
-        const version = sequence?.version() ?? 0;
-        if (!layout || (!dirty && version === drawnVersion)) return;
+    const draw = () => {
+        if (!layout) return;
         dirty = false;
-        drawnVersion = version;
+        drawnVersion = sequence?.version() ?? 0;
 
         const timeline = introTimelineAt(scrollY - sectionTop, distance);
         const zoom = zoomAt(layout, timeline.zoom);
@@ -211,6 +238,12 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
 
         const hint = elements.hint.value;
         if (hint) hint.style.opacity = `${hintOpacityAt(zoom)}`;
+    };
+
+    const render = (time: number) => {
+        animationFrame = requestAnimationFrame(render);
+        if (!ready.value) updateProgress(time);
+        if (dirty || (sequence?.version() ?? 0) !== drawnVersion) draw();
     };
 
     // watches
@@ -240,6 +273,7 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
         measure();
         resizeObserver = new ResizeObserver(measure);
         if (elements.stage.value) resizeObserver.observe(elements.stage.value);
+        window.addEventListener("resize", onWindowResize);
 
         logoLoop.start();
         animationFrame = requestAnimationFrame(render);
@@ -248,6 +282,7 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
     onBeforeUnmount(() => {
         cancelAnimationFrame(animationFrame);
         resizeObserver?.disconnect();
+        window.removeEventListener("resize", onWindowResize);
         sequence?.dispose();
         history.scrollRestoration = "auto";
     });

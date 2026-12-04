@@ -36,6 +36,7 @@ const DRIFT_SPEED = 1;
 const canvas = ref<HTMLCanvasElement | null>(null);
 let context: CanvasRenderingContext2D | null = null;
 let layers: Star[][] = [];
+let starsFor = { width: 0, height: 0 };
 let width = 0;
 let height = 0;
 let pixelRatio = 1;
@@ -58,6 +59,7 @@ const wrap = (value: number, size: number) => ((value % size) + size) % size;
 const createStars = () => {
     const fieldWidth = width + MARGIN * 2;
     const fieldHeight = height + MARGIN * 2;
+    starsFor = { width, height };
     layers = LAYERS.map((layer) =>
         Array.from({ length: Math.round((fieldWidth * fieldHeight) / layer.pixelsPerStar) }, () => ({
             x: Math.random() * fieldWidth,
@@ -78,7 +80,10 @@ const measure = () => {
     pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     element.width = Math.round(width * pixelRatio);
     element.height = Math.round(height * pixelRatio);
-    createStars();
+    // Hidden: the canvas is freed, and the stars are kept for when it shows again.
+    if (!width) return;
+    // A collapsing toolbar changes only the height, a little: the same stars stay.
+    if (width !== starsFor.width || Math.abs(height - starsFor.height) > BROWSER_TOOLBAR_MAX) createStars();
     draw(performance.now() / 1000);
 };
 
