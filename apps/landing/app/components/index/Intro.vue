@@ -14,7 +14,7 @@ const logoShade = ref<HTMLElement | null>(null);
 const introCanvas = ref<HTMLCanvasElement | null>(null);
 const hint = ref<HTMLElement | null>(null);
 const letterbox = ref<HTMLElement | null>(null);
-const tunnel = ref<{ setProgress: (progress: number) => void } | null>(null);
+const tunnel = ref<{ setProgress: (progress: number) => void; loadWorks: () => Promise<void> } | null>(null);
 const logo = computed(() => logoComponent.value?.element() ?? null);
 const sectionHeight = `var(--intro-section-height, ${INTRO_SECTION_HEIGHT})`;
 
@@ -49,7 +49,7 @@ const { ready, progress, played, logoVisible } = useIntroStage({ section, stage,
                 <div class="intro-letterbox-bar intro-letterbox-top" />
                 <div class="intro-letterbox-bar intro-letterbox-bottom" />
             </div>
-            <LandingIndexIntroTunnel ref="tunnel" :load="ready" />
+            <LandingIndexIntroTunnel ref="tunnel" />
 
             <div ref="hint" class="intro-hint absolute inset-x-0 grid justify-items-center *:col-start-1 *:row-start-1">
                 <LandingIndexIntroLoadingProgress :percent="progress" :visible="!ready" />

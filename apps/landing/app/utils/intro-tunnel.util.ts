@@ -60,8 +60,9 @@ const smoothstep = (from: number, to: number, value: number) => {
 
 const fract = (value: number) => value - Math.floor(value);
 
-// Faya's posters, repeated around the tunnel; consecutive works are never the same poster.
-const POSTER_URLS = [
+// Faya's posters, repeated around the tunnel; consecutive works are never the same poster. Small
+// copies (480px wide, as sharp as the tunnel's textures), because the loading screen waits for them.
+export const TUNNEL_POSTER_URLS = [
     "aysan",
     "cold-stove",
     "newtons-fourth-law",
@@ -70,12 +71,12 @@ const POSTER_URLS = [
     "no-37",
     "the-exact-narrative",
     "aysan-silhouettes",
-].map((name) => `/works/posters/${name}.webp`);
+].map((name) => `/works/posters/tunnel/${name}.webp`);
 
 // Spread around the axis by the golden angle so neighbours never line up, and kept off the
 // centre so the way ahead stays clear.
 export const TUNNEL_WORKS: TunnelWork[] = Array.from({ length: WORK_COUNT }, (_, index) => ({
-    url: POSTER_URLS[index % POSTER_URLS.length]!,
+    url: TUNNEL_POSTER_URLS[index % TUNNEL_POSTER_URLS.length]!,
     angle: index * GOLDEN_ANGLE + 0.6,
     radius: 0.62 + 0.38 * fract(index * 0.618 + 0.3),
     depth: FIRST_WORK_DEPTH + index * WORK_SPACING,

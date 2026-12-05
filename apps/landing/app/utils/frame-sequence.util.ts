@@ -17,6 +17,8 @@ type FrameSequenceOptions = {
     leadFrames?: number;
     coarseStep?: number;
     concurrency?: number;
+    // Loaded after the frames `ready` waits for and before the remaining ones.
+    beforeRest?: () => Promise<unknown>;
 };
 
 export const FRAME_LOAD_DEFAULTS = { leadFrames: 24, coarseStep: 6 };
@@ -50,7 +52,7 @@ export const frameLoadOrder = (
 };
 
 export const createFrameSequence = (options: FrameSequenceOptions): FrameSequence => {
-    const { count, url, leadFrames, coarseStep, concurrency = 6 } = options;
+    const { count, url, leadFrames, coarseStep, concurrency = 6, beforeRest } = options;
     const { order, readyCount } = frameLoadOrder(count, leadFrames, coarseStep);
     const frames: (HTMLImageElement | null)[] = Array.from({ length: count }, () => null);
     const pending = new Set<HTMLImageElement>();
@@ -70,6 +72,8 @@ export const createFrameSequence = (options: FrameSequenceOptions): FrameSequenc
         const position = cursor++;
         const index = order[position];
         if (index === undefined || disposed) return;
+        if (position >= readyCount) await beforeRest?.();
+        if (disposed) return;
 
         const image = new Image();
         image.decoding = "async";

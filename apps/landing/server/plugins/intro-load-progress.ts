@@ -8,6 +8,7 @@ import {
     withBaseUrl,
     type IntroVariant,
 } from "../../app/utils/intro-assets.util";
+import { TUNNEL_POSTER_URLS } from "../../app/utils/intro-tunnel.util";
 
 type IntroLoadData = {
     assets: [string, number][];
@@ -19,7 +20,7 @@ const ATTRIBUTE = (name: string) => new RegExp(`\\s${name}="([^"]*)"`);
 const BOOT_LINK_RELS = new Set(["stylesheet", "modulepreload", "preload", "prefetch"]);
 
 // Runs in the page's <head>, before the app: sums the bytes of every file the intro waits
-// for (the app's own code, then the frames for this screen's shape) as each one finishes,
+// for (the app's own code, the tunnel's posters, the frames for this screen's shape) as each one finishes,
 // and publishes the share on <style id="intro-load"> — as `--intro-load` for CSS, and as
 // data-value for the app once it runs. A file without a known size (dev) counts as 1.
 // Stringified into the page, so it must not reference anything outside itself.
@@ -89,7 +90,7 @@ export default defineNitroPlugin((nitroApp) => {
         const path = event.path.split("?")[0]!;
         if (path !== "/" && path !== baseURL && `${path}/` !== baseURL) return;
         if (getCookie(event, INTRO_SEEN_COOKIE) && getQuery(event).intro === undefined) return;
-        const data: IntroLoadData = { assets: bootAssetPaths(html.head.join("")).map(sized), frames };
+        const data: IntroLoadData = { assets: [...bootAssetPaths(html.head.join("")), ...TUNNEL_POSTER_URLS].map(sized), frames };
         const json = JSON.stringify(data).replaceAll("<", "\\u003c");
         html.head.push(`<script>(${trackIntroLoad.toString()})(${json})</script>`);
     });

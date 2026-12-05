@@ -4,6 +4,13 @@ Newest first. Each entry: date, decision, and why if it isn't obvious.
 
 ## 2026-12-04
 
+- **Returning visitors on the prebuilt site (GitHub Pages) get the hub after the page mounts.** The
+  prebuilt page holds the intro for everyone; hydrating the hub straight onto it left the four fields
+  inside the intro's 12-screen-tall section. The intro stays hidden until the switch.
+- **The loading screen also waits for the tunnel's posters** (they used to load after it, too late for
+  a quick scroll). The tunnel uses its own 480px copies in `public/works/posters/tunnel/` (175 KB for
+  all eight). The hub's pictures load next, before the remaining film frames.
+
 - **Field pages: poster backdrops are pre-blurred images, not live CSS filters.** On iPad the
   Design page went black and its slides stayed blank for about a second while paging, because the
   browser recomputed a 48px blur and a drop shadow for every poster slide. Drawing a slide now takes

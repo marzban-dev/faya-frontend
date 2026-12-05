@@ -12,8 +12,6 @@ import {
     type TunnelView,
 } from "../../utils/tunnel-space.util";
 
-const props = defineProps<{ load: boolean }>();
-
 // states
 
 type LoadedWork = TunnelWork & { aspect: number; ready: boolean };
@@ -64,20 +62,19 @@ const measure = () => {
     if (running) draw(lastTime);
 };
 
-const loadWorks = () => {
-    works.forEach((work, index) => {
-        const image = new Image();
-        image.decoding = "async";
-        image.src = withBaseUrl(baseURL, work.url);
-        image.decode().then(
-            () => {
-                work.aspect = image.naturalWidth / image.naturalHeight;
-                work.ready = true;
-                objects.setWorkImage(index, image);
-            },
-            () => undefined,
-        );
-    });
+// Resolves once every work has loaded or failed; the intro's loading screen waits for it.
+const loadWorks = async () => {
+    await Promise.allSettled(
+        works.map(async (work, index) => {
+            const image = new Image();
+            image.decoding = "async";
+            image.src = withBaseUrl(baseURL, work.url);
+            await image.decode();
+            work.aspect = image.naturalWidth / image.naturalHeight;
+            work.ready = true;
+            objects.setWorkImage(index, image);
+        }),
+    );
 };
 
 const onPointerMove = (event: PointerEvent) => {
@@ -164,17 +161,7 @@ const setProgress = (next: number) => {
     else stop();
 };
 
-defineExpose({ setProgress });
-
-// watches
-
-watch(
-    () => props.load,
-    (load) => {
-        if (load) loadWorks();
-    },
-    { once: true },
-);
+defineExpose({ setProgress, loadWorks });
 
 // lifecycle
 
@@ -187,7 +174,6 @@ onMounted(() => {
     measure();
     resizeObserver = new ResizeObserver(measure);
     if (canvas.value) resizeObserver.observe(canvas.value);
-    if (props.load) loadWorks();
 });
 
 onBeforeUnmount(() => {

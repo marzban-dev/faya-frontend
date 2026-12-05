@@ -11,7 +11,7 @@ type IntroElements = {
     introCanvas: Ref<HTMLCanvasElement | null>;
     hint: Ref<HTMLElement | null>;
     letterbox: Ref<HTMLElement | null>;
-    tunnel: Ref<{ setProgress: (progress: number) => void } | null>;
+    tunnel: Ref<{ setProgress: (progress: number) => void; loadWorks: () => Promise<void> } | null>;
 };
 
 const MAX_PIXEL_RATIO = 2;
@@ -39,6 +39,8 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
     const { baseURL } = useRuntimeConfig().app;
     let variant: IntroVariant | null = null;
     let sequence: FrameSequence | null = null;
+    let worksLoaded: Promise<void> | undefined;
+    let hubPictures: Promise<unknown> | undefined;
     let layout: IntroLayout | null = null;
     let introContext: CanvasRenderingContext2D | null = null;
     let pixelRatio = 1;
@@ -59,14 +61,32 @@ export const useIntroStage = (elements: IntroElements, onArrive: () => void) => 
 
     // methods
 
+    // The pictures the hub opens with, so its frames aren't empty when the tunnel ends.
+    const loadHubPictures = () => {
+        hubPictures ??= Promise.allSettled(
+            HUB_CATEGORIES.flatMap(({ still }) => {
+                if (!still) return [];
+                const image = new Image();
+                image.src = withBaseUrl(baseURL, still);
+                return [image.decode()];
+            }),
+        );
+        return hubPictures;
+    };
+
     const selectVariant = (next: IntroVariant) => {
         if (next === variant && sequence) return sequence;
         variant = next;
         sequence?.dispose();
         const frames = INTRO_FRAMES[next];
-        const created = createFrameSequence({ ...frames, url: (index) => withBaseUrl(baseURL, frames.url(index)) });
+        const created = createFrameSequence({
+            ...frames,
+            url: (index) => withBaseUrl(baseURL, frames.url(index)),
+            beforeRest: loadHubPictures,
+        });
         sequence = created;
-        created.ready.then(() => {
+        worksLoaded ??= elements.tunnel.value?.loadWorks();
+        Promise.all([created.ready, worksLoaded]).then(() => {
             if (created !== sequence) return;
             if (finishDuration < 0) {
                 finishStart = performance.now();
