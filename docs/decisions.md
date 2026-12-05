@@ -4,6 +4,10 @@ Newest first. Each entry: date, decision, and why if it isn't obvious.
 
 ## 2026-12-05
 
+- **The intro tour is faster and has no linear motion:** zoom into the logo 2.4 → 1.8 s (eased
+  from rest), tunnel 5.8 → 4.4 s (accelerating into the black hole instead of a steady speed),
+  hub fade from the darkness 1.8 → 1.2 s (ease-out); tap to hub about 13.5 s instead of 16. The video plays at
+  its natural speed (1.1× was offered and turned down: a sped-up film looks slightly off).
 - **The intro plays by itself; scrolling no longer drives it** (reverses the scroll-driven intro).
   After loading, an **Enter** button (the tap lets the video play with sound); then the camera
   glides into the logo's eye, the **new intro video** (`Faya/new-intro-video.mp4`, 6.9 s) plays

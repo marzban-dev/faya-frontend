@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
 
 /* The tunnel ends inside the black hole; the hub comes out of that same darkness. */
 .hub-from-dark {
-    animation: hub-from-dark 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+    animation: hub-from-dark 1.2s cubic-bezier(0.33, 1, 0.68, 1) 0.1s both;
 }
 
 @keyframes hub-from-dark {
@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
 }
 
 :deep(.hub-fade-in) {
-    animation: hub-fade-in 1.2s ease-out 0.9s both;
+    animation: hub-fade-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both;
 }
 
 @keyframes hub-fade-in {

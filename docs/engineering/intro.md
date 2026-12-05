@@ -25,13 +25,14 @@ Landing page: `apps/landing/app/pages/index.vue` renders `<LandingIndexIntro>`.
 2. **Enter** is the gesture that lets the video play with sound: the tap starts and pauses it,
    which unlocks the later `play()`. A refused play falls back to muted; a video that never
    starts is skipped, so the intro never freezes.
-3. Zoom (2.4 s) into the logo's pupil via the SVG `viewBox` (stays sharp), darkening; the video
+3. Zoom (1.8 s, easing in from rest) into the logo's pupil via the SVG `viewBox` (stays sharp), darkening; the video
    opens out of the pupil (radial mask) and starts playing as it opens, so its own pull-back
    from the eye carries the movement on.
 4. The video plays (6.9 s), timed by its own clock; letterbox bars close in on landscape screens.
 5. Dive (0.3 s): the last frame rushes into the woman's eye, picking up the video's own push in,
-   while the tunnel's black fades in. Then the tunnel (5.8 s) at a steady speed into the black
-   hole, and the hub comes out of its darkness.
+   while the tunnel's black fades in. Then the tunnel (4.4 s): the camera leaves at the dive's
+   speed and keeps accelerating (about twice as fast by the end) into the black hole, and the hub
+   comes out of its darkness (1.2 s). No stretch of the tour moves at a constant, linear speed.
 6. **Skip** (bottom corner, after Enter) goes straight to the hub. Reduced motion: Enter plays
    the video only, then the hub.
 
