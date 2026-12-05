@@ -2,7 +2,9 @@
 
 ## Waiting on the team
 
-- [ ] New intro video (with works flying out of the eye).
+- [x] New intro video (`new-intro-video.mp4`, built in 2026-12-05).
+- [ ] Portrait (phone) version of the intro video; phones show the wide one cropped until then.
+- [ ] The intro video at 1920px wide or more (the current one is 848×432 and looks soft on large screens).
 - [x] First real works (`works-list/`: 8 Design posters, 7 Film videos, 4 Commercial videos, Film/Commercial/Lab pictures, Lab hover video) — integrated across the site, with gray `?` placeholders for missing assets.
 - [ ] Missing category assets (`works-list/`):
   - `faya-film-bg-video` (Film desktop hover background video)

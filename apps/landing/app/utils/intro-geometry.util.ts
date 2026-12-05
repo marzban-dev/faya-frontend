@@ -31,7 +31,7 @@ export type IntroReveal = {
     complete: boolean;
 };
 
-// Across the zoom's scroll distance: the logo's pupil has filled the screen by ZOOM_UNTIL,
+// Across the zoom: the logo's pupil has filled the screen by ZOOM_UNTIL,
 // and the intro opens out of that black from REVEAL_FROM to the end.
 const ZOOM_UNTIL = 0.7;
 const REVEAL_FROM = 0.62;
@@ -54,10 +54,10 @@ const circleIn = (rect: IntroRect, scale: number, pupil: IntroPupil): IntroCircl
     radius: pupil.radius * scale,
 });
 
-// The logo sits a little above centre to leave room for the scroll hint, at a modest size
+// The logo sits a little above centre to leave room for the Enter button, at a modest size
 // (must match --intro-logo-width in Intro.vue).
 // The intro covers the screen like `object-fit: cover`.
-export const layoutIntro = (width: number, height: number, frames: IntroFrames): IntroLayout => {
+export const layoutIntro = (width: number, height: number, frames: IntroVideo): IntroLayout => {
     const logoAspect = INTRO_LOGO.height / INTRO_LOGO.width;
     const logoWidth = Math.min(width * 0.8, 600, (height * 0.34) / logoAspect);
     const logoHeight = logoWidth * logoAspect;
@@ -99,7 +99,7 @@ export const layoutIntro = (width: number, height: number, frames: IntroFrames):
 export const zoomAt = (layout: IntroLayout, rawProgress: number): IntroZoom => {
     const progress = clamp01(rawProgress);
     // Mostly linear in log-scale (a steady rate of moving forward), eased only at the ends,
-    // so no stretch of the scroll covers a disproportionate part of the zoom.
+    // so no stretch of time covers a disproportionate part of the zoom.
     const t = clamp01(progress / ZOOM_UNTIL);
     const scale = layout.zoom ** (0.75 * t + 0.25 * smoothstep(0, 1, t));
     const travel = (scale - 1) / (layout.zoom - 1);
@@ -142,12 +142,4 @@ export const revealAt = (layout: IntroLayout, zoom: IntroZoom): IntroReveal | nu
     };
 };
 
-// The two frames either side of the scroll position and how far it is between them, so
-// the canvas can crossfade and slow scrolling doesn't step from frame to frame.
-export const introFramesAt = (rawProgress: number, count: number) => {
-    const position = clamp01(rawProgress) * (count - 1);
-    const from = Math.floor(position);
-    return { from, to: Math.min(count - 1, from + 1), mix: position - from };
-};
 
-export const hintOpacityAt = (zoom: IntroZoom) => 1 - smoothstep(0, 0.06, zoom.progress);

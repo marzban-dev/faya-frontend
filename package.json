@@ -10,8 +10,7 @@
         "preview": "nuxt preview",
         "postinstall": "nuxt prepare",
         "typecheck": "vue-tsc --noEmit -p .nuxt/tsconfig.app.json",
-        "pwa-assets": "bun layers/pwa-layer/scripts/generate-assets.ts",
-        "intro-assets": "bun apps/landing/scripts/intro-assets/build.ts"
+        "pwa-assets": "bun layers/pwa-layer/scripts/generate-assets.ts"
     },
     "dependencies": {
         "@iconify-json/lucide": "^1.2.147",

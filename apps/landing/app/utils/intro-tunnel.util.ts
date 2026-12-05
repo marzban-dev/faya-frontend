@@ -42,7 +42,7 @@ const WORK_SPACING = 0.42;
 const FIRST_WORK_DEPTH = TUNNEL_FAR * 0.6;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
-const COVER_UNTIL = 0.1;
+export const TUNNEL_COVER_UNTIL = 0.1;
 const REVEAL_UNTIL = 0.2;
 const HOLE_FROM = 0.58;
 const HOLE_UNTIL = 0.85;
@@ -95,11 +95,11 @@ export const createTunnelStars = (random: () => number): TunnelStar[] =>
 // sense of speed follows the hand; a black hole forms ahead, and in the end swallows the screen.
 export const tunnelPhaseAt = (rawProgress: number): TunnelPhase => {
     const progress = clamp01(rawProgress);
-    const travel = clamp01((progress - COVER_UNTIL) / (1 - COVER_UNTIL));
+    const travel = clamp01((progress - TUNNEL_COVER_UNTIL) / (1 - TUNNEL_COVER_UNTIL));
     const camera = travel * CAMERA_END;
     return {
-        cover: smoothstep(0, COVER_UNTIL, progress),
-        reveal: smoothstep(COVER_UNTIL, REVEAL_UNTIL, progress),
+        cover: smoothstep(0, TUNNEL_COVER_UNTIL, progress),
+        reveal: smoothstep(TUNNEL_COVER_UNTIL, REVEAL_UNTIL, progress),
         camera,
         hole: smoothstep(HOLE_FROM, HOLE_UNTIL, progress),
         fall: smoothstep(FALL_FROM, FALL_UNTIL, progress),

@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date, decision, and why if it isn't obvious.
 
+## 2026-12-05
+
+- **The intro plays by itself; scrolling no longer drives it** (reverses the scroll-driven intro).
+  After loading, an **Enter** button (the tap lets the video play with sound); then the camera
+  glides into the logo's eye, the **new intro video** (`Faya/new-intro-video.mp4`, 6.9 s) plays
+  out of the pupil, the camera dives into the woman's eye at its end, flies through the tunnel
+  into the black hole and reaches the hub: about 15 s from the tap. A small **Skip** goes
+  straight to the hub. The video is played as a video (the 241-frame WebP sequences and their
+  build script are gone, 15 MB less to load). Phones held upright show it cropped to the centre
+  until a portrait version arrives; a higher-resolution file is on its way.
+
 ## 2026-12-04
 
 - **Returning visitors on the prebuilt site (GitHub Pages) get the hub after the page mounts.** The

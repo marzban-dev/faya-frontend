@@ -1,30 +1,28 @@
-// Scroll distance of each part of the intro, in screen heights. The section is one screen
-// (the sticky stage) taller than their sum. Intro.vue's height and useIntroStage's split
-// both come from here, so change the pacing only here.
-export const INTRO_SCREENS = {
-    zoom: 1.6,
-    frames: 5,
-    tunnel: 4.5,
+// The intro plays by itself once the visitor taps Enter: the camera glides into the logo's eye,
+// the video plays, the camera dives into the eye at its end and flies through the tunnel into
+// the black hole. Lengths in seconds; the video sets its own. Change the pacing only here.
+export const INTRO_TIMING = {
+    zoom: 2.4,
+    dive: 0.3,
+    tunnel: 5.8,
 } as const;
 
-const TOTAL_SCREENS = INTRO_SCREENS.zoom + INTRO_SCREENS.frames + INTRO_SCREENS.tunnel;
-
-export const INTRO_SECTION_HEIGHT = `${(TOTAL_SCREENS + 1) * 100}lvh`;
-
-// Lenis eases towards the end of the page without quite reaching it, so arrival fires a
-// little before the tunnel's last pixel.
+// Share of the tunnel after which the hub takes over, in the black hole's darkness.
 export const INTRO_ARRIVE_AT = 0.97;
 
-export type IntroTimeline = { zoom: number; frames: number; tunnel: number };
-
-// Progress of each part (0–1, unclamped) for a scroll distance into the section.
-export const introTimelineAt = (scrolled: number, distance: number): IntroTimeline => {
-    const unit = distance / TOTAL_SCREENS;
-    const zoomEnd = INTRO_SCREENS.zoom * unit;
-    const framesEnd = zoomEnd + INTRO_SCREENS.frames * unit;
-    return {
-        zoom: scrolled / zoomEnd,
-        frames: (scrolled - zoomEnd) / (INTRO_SCREENS.frames * unit),
-        tunnel: (scrolled - framesEnd) / (INTRO_SCREENS.tunnel * unit),
-    };
+// The zoom starts from rest and is still moving when the video opens, so the two read as one move.
+export const zoomProgressAt = (seconds: number) => {
+    const t = Math.min(1, Math.max(0, seconds / INTRO_TIMING.zoom));
+    return 2 * t * t - t * t * t;
 };
+
+// The dive keeps the speed the video's own push into the eye ends with, and gains on it:
+// how many times larger the picture is, `seconds` into the dive.
+export const diveScaleAt = (seconds: number) => Math.exp(5 * seconds + 14 * seconds * seconds);
+
+// The tunnel's black cover fades in over the dive, as the pupil fills the screen; from there
+// the camera flies at a steady speed, `seconds` after the dive.
+export const tunnelProgressAt = (seconds: number) =>
+    Math.min(1, TUNNEL_COVER_UNTIL + (1 - TUNNEL_COVER_UNTIL) * Math.max(0, seconds / INTRO_TIMING.tunnel));
+
+export const diveCoverAt = (seconds: number) => TUNNEL_COVER_UNTIL * Math.min(1, Math.max(0, seconds / INTRO_TIMING.dive));

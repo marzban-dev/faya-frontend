@@ -63,10 +63,11 @@
             "label": "Introduction",
             "loading": "Loading…",
             "progress": "Getting ready… {percent}",
-            "scroll_hint": {
-                "mouse": "Scroll to step inside",
-                "touch": "Swipe up to step inside"
-            }
+            "enter": {
+                "label": "Enter, with sound",
+                "text": "Enter"
+            },
+            "skip": "Skip intro"
         },
         "hub": {
             "label": "Choose a field",

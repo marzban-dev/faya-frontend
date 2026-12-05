@@ -2,31 +2,22 @@
 
 import publicAssetSizes from "#landing/public-asset-sizes";
 import { INTRO_SEEN_COOKIE } from "../../app/utils/intro-seen.util";
-import {
-    introReadyFrameUrls,
-    toPublicPath,
-    withBaseUrl,
-    type IntroVariant,
-} from "../../app/utils/intro-assets.util";
+import { INTRO_VIDEO, toPublicPath, withBaseUrl } from "../../app/utils/intro-assets.util";
 import { TUNNEL_POSTER_URLS } from "../../app/utils/intro-tunnel.util";
 
-type IntroLoadData = {
-    assets: [string, number][];
-    frames: Record<IntroVariant, [string, number][]>;
-};
+type IntroLoadData = { assets: [string, number][] };
 
 const BOOT_ASSET_TAG = /<(link|script)\b[^>]*>/g;
 const ATTRIBUTE = (name: string) => new RegExp(`\\s${name}="([^"]*)"`);
 const BOOT_LINK_RELS = new Set(["stylesheet", "modulepreload", "preload", "prefetch"]);
 
 // Runs in the page's <head>, before the app: sums the bytes of every file the intro waits
-// for (the app's own code, the tunnel's posters, the frames for this screen's shape) as each one finishes,
+// for (the app's own code, the intro video and the tunnel's posters) as each one finishes,
 // and publishes the share on <style id="intro-load"> — as `--intro-load` for CSS, and as
 // data-value for the app once it runs. A file without a known size (dev) counts as 1.
 // Stringified into the page, so it must not reference anything outside itself.
 const trackIntroLoad = (data: IntroLoadData) => {
-    const variant = innerWidth < innerHeight ? "mobile" : "desktop";
-    const weights = new Map<string, number>([...data.assets, ...data.frames[variant]]);
+    const weights = new Map<string, number>(data.assets);
     let total = 0;
     weights.forEach((weight) => (total += weight));
     let done = 0;
@@ -79,10 +70,6 @@ export default defineNitroPlugin((nitroApp) => {
 
     const { baseURL } = useRuntimeConfig().app;
     const sized = withSize(baseURL);
-    const frames: IntroLoadData["frames"] = {
-        desktop: introReadyFrameUrls("desktop").map(sized),
-        mobile: introReadyFrameUrls("mobile").map(sized),
-    };
 
     // lifecycle
 
@@ -90,7 +77,7 @@ export default defineNitroPlugin((nitroApp) => {
         const path = event.path.split("?")[0]!;
         if (path !== "/" && path !== baseURL && `${path}/` !== baseURL) return;
         if (getCookie(event, INTRO_SEEN_COOKIE) && getQuery(event).intro === undefined) return;
-        const data: IntroLoadData = { assets: [...bootAssetPaths(html.head.join("")), ...TUNNEL_POSTER_URLS].map(sized), frames };
+        const data: IntroLoadData = { assets: [...bootAssetPaths(html.head.join("")), INTRO_VIDEO.src, ...TUNNEL_POSTER_URLS].map(sized) };
         const json = JSON.stringify(data).replaceAll("<", "\\u003c");
         html.head.push(`<script>(${trackIntroLoad.toString()})(${json})</script>`);
     });

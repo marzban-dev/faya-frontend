@@ -6,11 +6,10 @@ The whole visitor journey. Status: ✅ built · 🟡 agreed, not built · ⏸ po
 
 | # | Step | Status |
 | - | ---- | ------ |
-| 1 | Logo animation plays while assets load; scroll hint appears. | ✅ |
-| 2 | Scroll zooms into the logo's eye; the intro video opens out of the pupil and scrubs with scroll. | ✅ |
-| 3 | Near the end of the video, works fly out of the eye. | ⏸ will be inside the new video |
-| 4 | Camera enters the eye → "time tunnel" through space, works flying past fast. **For now:** the video fades to black, then the tunnel starts. | ✅ (Faya's posters, graded to the space) |
-| 5 | Tunnel ends at the **hub**: the 4 categories floating in space. | ✅ |
+| 1 | Logo animation plays while assets load; then an **Enter** button (plays with sound). | ✅ |
+| 2 | After Enter everything plays by itself (no scrolling): the camera glides into the logo's eye and the intro video opens out of the pupil and plays. | ✅ |
+| 3 | At the video's end the camera dives into the woman's eye → "time tunnel" through space, works flying past fast, into the black hole. | ✅ (Faya's posters, graded to the space) |
+| 4 | Tunnel ends at the **hub**: the 4 categories floating in space. A **Skip** button goes there directly. | ✅ |
 
 **Intro seen** is recorded (cookie `faya_intro_seen`) only when the visitor reaches the hub. `/?intro` replays it. Leaving midway means the
 intro plays again next time. After that, the site opens directly on the hub.
